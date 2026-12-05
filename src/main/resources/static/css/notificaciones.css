@@ -1,0 +1,47 @@
+/* Campana de notificaciones (esquina superior derecha) y página de historial */
+.campana { position: fixed; top: 14px; right: 22px; z-index: 1050; }
+.campana-boton {
+    position: relative; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid #e2e8f0; background: #fff; color: #334155;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .12); cursor: pointer; font-size: 1.2rem;
+}
+.campana-boton:hover { color: #1d4ed8; border-color: #93c5fd; }
+.campana-contador {
+    position: absolute; top: -4px; right: -4px; min-width: 20px; padding: 1px 5px;
+    border-radius: 999px; background: #ef4444; color: #fff; font-size: .7rem; font-weight: 700;
+}
+.campana-contador[hidden] { display: none; }
+.campana-panel {
+    position: absolute; right: 0; top: 52px; width: 380px; max-width: calc(100vw - 24px);
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .18); overflow: hidden;
+}
+.campana-panel[hidden] { display: none; }
+.campana-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #eef2f7; }
+.campana-filtro { padding: 8px 14px; border-bottom: 1px solid #eef2f7; }
+.campana-lista { max-height: 360px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.notif-item { display: flex; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #f1f5f9; }
+.notif-item.no-leida { background: #eff6ff; }
+.notif-icono { width: 34px; height: 34px; min-width: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #dbeafe; color: #1d4ed8; }
+.notif-cuerpo { flex: 1; min-width: 0; }
+.notif-titulo { font-weight: 600; font-size: .88rem; }
+.notif-texto { font-size: .84rem; color: #475569; overflow-wrap: anywhere; }
+.notif-fecha { font-size: .74rem; color: #94a3b8; }
+.notif-acciones { display: flex; flex-direction: column; gap: 4px; }
+.notif-acciones button { border: 0; background: transparent; color: #64748b; padding: 2px 6px; border-radius: 6px; }
+.notif-acciones button:hover { background: #e2e8f0; color: #0f172a; }
+.campana-vacia { padding: 24px; text-align: center; color: #94a3b8; font-size: .9rem; }
+.campana-pie { padding: 10px 14px; text-align: center; border-top: 1px solid #eef2f7; }
+.notif-toast-zona { position: fixed; top: 70px; right: 22px; z-index: 1090; display: flex; flex-direction: column; gap: 8px; width: 330px; max-width: calc(100vw - 24px); }
+.notif-toast { background: #fff; border: 1px solid #bfdbfe; border-left: 4px solid #3b82f6; border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .18); font-size: .86rem; }
+.notif-toast strong { display: block; }
+/* Deja libre la esquina donde está la campana */
+main.dashboard-main, main.reportes-main, main[class*="-main"] { padding-top: 64px !important; }
+
+[data-bs-theme="dark"] .campana-boton { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+[data-bs-theme="dark"] .campana-panel, [data-bs-theme="dark"] .notif-toast { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+[data-bs-theme="dark"] .campana-cab, [data-bs-theme="dark"] .campana-filtro, [data-bs-theme="dark"] .campana-pie, [data-bs-theme="dark"] .notif-item { border-color: #334155; }
+[data-bs-theme="dark"] .notif-item.no-leida { background: rgba(59, 130, 246, .15); }
+[data-bs-theme="dark"] .notif-texto { color: #cbd5e1; }
+[data-bs-theme="dark"] .notif-icono { background: rgba(59, 130, 246, .25); color: #93c5fd; }
+[data-bs-theme="dark"] .notif-acciones button:hover { background: #334155; color: #fff; }

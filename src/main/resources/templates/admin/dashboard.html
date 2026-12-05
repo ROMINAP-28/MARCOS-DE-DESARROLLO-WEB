@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Dashboard')}"></head>
+<body class="bg-light">
+<!-- El id comparte los estilos del tema oscuro con el dashboard. -->
+<div id="dashboardApp" class="container-fluid p-0">
+    <div class="dashboard-layout d-flex">
+        <aside th:replace="~{admin/fragmentos :: lateral}"></aside>
+
+        <main class="dashboard-main flex-grow-1">
+
+            <section class="dashboard-welcome mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h1 class="h3 fw-semibold mb-1" id="saludo">Bienvenido, Administrador</h1>
+                    <p class="text-secondary mb-0">Resumen general del sistema.</p>
+                </div>
+                <span class="badge rounded-pill text-bg-primary-subtle text-primary fw-medium px-3 py-2">
+                    <i class="bi bi-calendar3 me-1" aria-hidden="true"></i><span id="fechaHoy"></span>
+                </span>
+            </section>
+
+            <div id="mensajeAdmin" role="status" hidden></div>
+
+            <!-- Indicadores principales. -->
+            <section class="row g-3 mb-4 dashboard-stats" aria-label="Resumen general">
+                <div class="col-6 col-xl-3">
+                    <article class="card dashboard-stat-card h-100">
+                        <div class="card-body">
+                            <p class="stat-label">Usuarios registrados</p>
+                            <div class="stat-value text-primary" id="kUsuarios">0</div>
+                            <small class="text-secondary" id="kUsuariosNota"></small>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <article class="card dashboard-stat-card h-100">
+                        <div class="card-body">
+                            <p class="stat-label">Proyectos activos</p>
+                            <div class="stat-value text-success" id="kProyectos">0</div>
+                            <small class="text-secondary" id="kProyectosNota"></small>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <article class="card dashboard-stat-card h-100">
+                        <div class="card-body">
+                            <p class="stat-label">Tareas en proceso</p>
+                            <div class="stat-value text-warning" id="kTareas">0</div>
+                            <small class="text-secondary" id="kTareasNota"></small>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <article class="card dashboard-stat-card h-100">
+                        <div class="card-body">
+                            <p class="stat-label">Reportes generados</p>
+                            <div class="stat-value text-info" id="kReportes">0</div>
+                            <small class="text-secondary text-truncate d-block" id="kReportesNota"></small>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Paneles inferiores. -->
+            <section class="row g-3 dashboard-panels">
+                <div class="col-12 col-xl-6 d-flex">
+                    <section class="card dashboard-panel h-100 w-100">
+                        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h2 class="h5 fw-semibold mb-0">Resumen de proyectos</h2>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/proyectos}">Ver todos</a>
+                        </div>
+                        <div class="card-body" id="listaProyectos">
+                            <div class="text-secondary text-center py-4">Cargando proyectos...</div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-12 col-xl-6 d-flex">
+                    <section class="card dashboard-panel h-100 w-100">
+                        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h2 class="h5 fw-semibold mb-0">Actividad reciente</h2>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/notificaciones}">Ver todas</a>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled mb-0" id="listaActividad">
+                                <li class="text-secondary text-center py-4">Cargando actividad...</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragmentos :: scripts}"></th:block>
+<script th:src="@{/js/admin-dashboard.js}"></script>
+</body>
+</html>

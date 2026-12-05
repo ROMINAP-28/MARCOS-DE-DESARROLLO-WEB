@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Seguridad y tokens')}"></head>
+<body class="bg-light">
+<div id="equipoApp" class="container-fluid p-0">
+    <div class="dashboard-layout d-flex">
+        <aside th:replace="~{admin/fragmentos :: lateral}"></aside>
+
+        <main class="dashboard-main flex-grow-1 equipo-main">
+
+            <header class="equipo-header mb-4">
+                <div class="text-secondary small mb-1">Administración / Seguridad y tokens</div>
+                <h1 class="h3 fw-semibold mb-1">Seguridad y tokens</h1>
+                <p class="text-secondary mb-0">
+                    Parámetros de autenticación y autorización vigentes (solo lectura).
+                </p>
+            </header>
+
+            <div id="mensajeAdmin" role="status" hidden></div>
+
+            <section class="row g-3">
+                <div class="col-12 col-xl-7">
+                    <div class="card equipo-panel h-100">
+                        <div class="card-body p-3">
+                            <h2 class="h5 fw-semibold mb-3">Configuración actual</h2>
+                            <dl class="row mb-0">
+                                <dt class="col-sm-5 text-secondary fw-medium">Roles</dt>
+                                <dd class="col-sm-7" id="segRoles"></dd>
+                                <dt class="col-sm-5 text-secondary fw-medium">Contraseñas</dt>
+                                <dd class="col-sm-7" id="segClaves"></dd>
+                                <dt class="col-sm-5 text-secondary fw-medium">Algoritmo del token</dt>
+                                <dd class="col-sm-7" id="segAlgoritmo"></dd>
+                                <dt class="col-sm-5 text-secondary fw-medium">Vigencia del token</dt>
+                                <dd class="col-sm-7" id="segExpiracion"></dd>
+                                <dt class="col-sm-5 text-secondary fw-medium">Vigencia de la sesión</dt>
+                                <dd class="col-sm-7" id="segSesion"></dd>
+                                <dt class="col-sm-5 text-secondary fw-medium">Clave de firma</dt>
+                                <dd class="col-sm-7" id="segSecreto"></dd>
+                                <dt class="col-sm-5 text-secondary fw-medium">Administrador inicial</dt>
+                                <dd class="col-sm-7 mb-0" id="segAdmin"></dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-5">
+                    <div class="card equipo-panel h-100">
+                        <div class="card-body p-3">
+                            <h2 class="h5 fw-semibold mb-3">Cómo funciona</h2>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Contraseñas guardadas con BCrypt (nunca en texto plano).</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Token JWT firmado, con vencimiento y revocable al cerrar sesión.</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>El rol se vuelve a leer de la base de datos en cada petición con token.</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Las rutas de administración solo responden al rol Administrador.</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Las cuentas bloqueadas no pueden iniciar sesión ni obtener tokens.</li>
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Protección CSRF en formularios y peticiones de escritura.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragmentos :: scripts}"></th:block>
+<script th:src="@{/js/admin-seguridad.js}"></script>
+</body>
+</html>

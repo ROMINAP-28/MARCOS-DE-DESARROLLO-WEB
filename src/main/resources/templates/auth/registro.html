@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta | Gestión de Proyectos</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-page">
+
+<main class="container-fluid min-vh-100 d-flex align-items-center justify-content-center py-4">
+    <div class="row login-container shadow-lg overflow-hidden">
+
+        <!-- Panel informativo -->
+        <section class="col-lg-5 login-banner d-none d-lg-flex flex-column
+                        justify-content-center align-items-center text-center p-5">
+            <div class="login-logo mb-4">GP</div>
+            <h1 class="fw-bold text-white">Únete a tu equipo</h1>
+            <p class="text-white mt-3">
+                Crea tu cuenta y empieza a organizar tus proyectos,
+                tareas y actividades en un solo lugar.
+            </p>
+        </section>
+
+        <!-- Formulario de registro -->
+        <section class="col-lg-7 bg-white p-4 p-md-5 d-flex flex-column justify-content-center">
+            <div id="registroApp">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">Crear una cuenta</h2>
+                    <p class="text-secondary">
+                        Completa tus datos para registrarte
+                    </p>
+                </div>
+
+                <form @submit.prevent="registrar" novalidate>
+                    <div class="mb-3" th:with="lista=${@especialidadServicio.listarEspecialidades()}">
+                        <label for="especialidad" class="form-label fw-semibold">
+                            Especialidad
+                        </label>
+                        <select
+                                id="especialidad"
+                                class="form-select form-select-lg"
+                                v-model.number="idEspecialidad"
+                                @change="actualizarDescripcion"
+                                th:disabled="${#lists.isEmpty(lista)}"
+                                aria-describedby="ayudaEspecialidad"
+                                required>
+                            <option value="" disabled>Selecciona tu especialidad</option>
+                            <option th:each="e : ${lista}"
+                                    data-especialidad
+                                    th:value="${e.id()}"
+                                    th:text="${e.nombre()}"
+                                    th:attr="data-descripcion=${e.descripcion()}"></option>
+                        </select>
+                        <div id="ayudaEspecialidad" class="form-text">
+                            <span th:if="${#lists.isEmpty(lista)}" class="text-danger">
+                                Aún no hay especialidades registradas.
+                            </span>
+                            <span th:unless="${#lists.isEmpty(lista)}">
+                                {{ descripcionEspecialidad || 'Indica tu rol dentro del equipo.' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label fw-semibold">
+                            Nombre completo
+                        </label>
+                        <input
+                                type="text"
+                                id="nombre"
+                                class="form-control form-control-lg"
+                                placeholder="Ingresa tu nombre completo"
+                                v-model.trim="nombre"
+                                autocomplete="name"
+                                required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="correoRegistro" class="form-label fw-semibold">
+                            Correo electrónico
+                        </label>
+                        <input
+                                type="email"
+                                id="correoRegistro"
+                                class="form-control form-control-lg"
+                                placeholder="ejemplo@correo.com"
+                                v-model.trim="correo"
+                                autocomplete="email"
+                                required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="telefonoRegistro" class="form-label fw-semibold">
+                            Teléfono (opcional)
+                        </label>
+                        <input
+                                type="tel"
+                                id="telefonoRegistro"
+                                class="form-control form-control-lg"
+                                placeholder="Ingresa tu número de teléfono"
+                                v-model.trim="telefono"
+                                autocomplete="tel"
+                                maxlength="20">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="contrasenaRegistro" class="form-label fw-semibold">
+                            Contraseña
+                        </label>
+                        <input
+                                type="password"
+                                id="contrasenaRegistro"
+                                class="form-control form-control-lg"
+                                placeholder="Mínimo 8 caracteres"
+                                v-model="contrasena"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirmarContrasena" class="form-label fw-semibold">
+                            Confirmar contraseña
+                        </label>
+                        <input
+                                type="password"
+                                id="confirmarContrasena"
+                                class="form-control form-control-lg"
+                                placeholder="Vuelve a escribir tu contraseña"
+                                v-model="confirmarContrasena"
+                                autocomplete="new-password"
+                                required>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="aceptarTerminos"
+                                v-model="aceptaTerminos"
+                                required>
+                        <label class="form-check-label" for="aceptarTerminos">
+                            Acepto los términos y condiciones.
+                        </label>
+                    </div>
+
+                    <div v-if="mensaje"
+                         class="alert"
+                         :class="tipoMensaje === 'error' ? 'alert-danger' : 'alert-info'"
+                         role="alert">
+                        {{ mensaje }}
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary btn-lg w-100">
+                        Crear cuenta
+                    </button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <span class="text-secondary">¿Ya tienes una cuenta?</span>
+                    <a th:href="@{/login}"
+                       class="fw-semibold text-decoration-none">
+                        Inicia sesión
+                    </a>
+                </div>
+
+                <div class="text-center mt-3">
+                    <a th:href="@{/}"
+                       class="text-secondary text-decoration-none">
+                        ← Volver al inicio
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script th:src="@{/js/csrf.js}"></script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                idEspecialidad: '',
+                totalEspecialidades: 0,
+                descripcionEspecialidad: '',
+                nombre: '',
+                correo: '',
+                telefono: '',
+                contrasena: '',
+                confirmarContrasena: '',
+                aceptaTerminos: false,
+                mensaje: '',
+                tipoMensaje: ''
+            };
+        },
+        mounted() {
+            // Cuenta las especialidades que el servidor dibujó en la lista.
+            this.totalEspecialidades =
+                document.querySelectorAll('#especialidad option[data-especialidad]').length;
+        },
+        methods: {
+
+            // Muestra la descripción de la especialidad elegida.
+            actualizarDescripcion(evento) {
+                const opcion = evento.target.selectedOptions[0];
+                this.descripcionEspecialidad =
+                    (opcion && opcion.dataset.descripcion) || '';
+            },
+
+            async registrar() {
+                this.mensaje = '';
+                this.tipoMensaje = '';
+
+                if (this.totalEspecialidades > 0 && !this.idEspecialidad) {
+                    this.mensaje = 'Selecciona tu especialidad.';
+                    this.tipoMensaje = 'error';
+                    return;
+                }
+
+                if (!this.nombre || !this.correo ||
+                    !this.contrasena || !this.confirmarContrasena) {
+                    this.mensaje = 'Completa todos los campos.';
+                    this.tipoMensaje = 'error';
+                    return;
+                }
+
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.correo)) {
+                    this.mensaje = 'Ingresa un correo electrónico válido.';
+                    this.tipoMensaje = 'error';
+                    return;
+                }
+
+                if (this.contrasena.length < 8 ||
+                    this.contrasena.length > 72) {
+                    this.mensaje = 'La contraseña debe tener entre 8 y 72 caracteres.';
+                    this.tipoMensaje = 'error';
+                    return;
+                }
+
+                if (this.contrasena !== this.confirmarContrasena) {
+                    this.mensaje = 'Las contraseñas no coinciden.';
+                    this.tipoMensaje = 'error';
+                    return;
+                }
+
+                if (!this.aceptaTerminos) {
+                    this.mensaje = 'Debes aceptar los términos y condiciones.';
+                    this.tipoMensaje = 'error';
+                    return;
+                }
+
+                try {
+                    const respuesta = await fetch('/api/auth/registro', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            idEspecialidad: this.idEspecialidad || null,
+                            nombre: this.nombre,
+                            correo: this.correo,
+                            telefono: this.telefono || null,
+                            contrasena: this.contrasena
+                        })
+                    });
+
+                    const resultado = await respuesta.json();
+
+                    if (!respuesta.ok) {
+                        this.mensaje = resultado.mensaje ||
+                            'No se pudo completar el registro.';
+                        this.tipoMensaje = 'error';
+                        return;
+                    }
+
+                    this.mensaje = resultado.mensaje;
+                    this.tipoMensaje = 'exito';
+
+                    this.idEspecialidad = '';
+                    this.descripcionEspecialidad = '';
+                    this.nombre = '';
+                    this.correo = '';
+                    this.telefono = '';
+                    this.contrasena = '';
+                    this.confirmarContrasena = '';
+                    this.aceptaTerminos = false;
+
+                } catch (error) {
+                    console.error('Error en el registro:', error);
+                    this.mensaje =
+                        'No se pudo conectar con el servidor. Inténtalo nuevamente.';
+                    this.tipoMensaje = 'error';
+                }
+            }
+        }
+    }).mount('#registroApp');
+</script>
+</body>
+</html>

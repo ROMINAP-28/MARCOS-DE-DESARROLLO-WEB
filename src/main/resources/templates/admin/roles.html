@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Roles y permisos')}"></head>
+<body class="bg-light">
+<div id="equipoApp" class="container-fluid p-0">
+    <div class="dashboard-layout d-flex">
+        <aside th:replace="~{admin/fragmentos :: lateral}"></aside>
+
+        <main class="dashboard-main flex-grow-1 equipo-main">
+
+            <header class="equipo-header mb-4">
+                <div class="text-secondary small mb-1">Administración / Roles y permisos</div>
+                <h1 class="h3 fw-semibold mb-1">Roles y permisos</h1>
+                <p class="text-secondary mb-0">Gestiona los roles y sus permisos.</p>
+            </header>
+
+            <div id="mensajeAdmin" role="status" hidden></div>
+
+            <!-- Roles del sistema. -->
+            <section class="card equipo-panel mb-4">
+                <div class="card-body p-3">
+                    <div class="table-responsive">
+                        <table class="table align-middle equipo-table">
+                            <thead>
+                            <tr>
+                                <th>Rol</th>
+                                <th>Descripción</th>
+                                <th>Permisos</th>
+                                <th>Usuarios</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td><span class="badge rounded-pill text-bg-primary-subtle text-primary">ADMIN</span></td>
+                                <td>Acceso total al sistema</td>
+                                <td>
+                                    <span class="badge rounded-pill text-bg-light border me-1">Proyectos</span>
+                                    <span class="badge rounded-pill text-bg-light border me-1">Usuarios</span>
+                                    <span class="badge rounded-pill text-bg-light border me-1">Roles</span>
+                                    <span class="badge rounded-pill text-bg-light border me-1">Especialidades</span>
+                                    <span class="badge rounded-pill text-bg-light border">Reportes</span>
+                                </td>
+                                <td><span class="fw-semibold" id="cuentaAdmin">0</span></td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/usuarios(rol='ADMIN')}"
+                                       title="Ver usuarios con este rol" aria-label="Ver usuarios con rol ADMIN">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge rounded-pill text-bg-light border">USUARIO</span></td>
+                                <td>Acceso a sus proyectos y tareas</td>
+                                <td>
+                                    <span class="badge rounded-pill text-bg-light border me-1">Proyectos</span>
+                                    <span class="badge rounded-pill text-bg-light border me-1">Tareas</span>
+                                    <span class="badge rounded-pill text-bg-light border">Equipo</span>
+                                </td>
+                                <td><span class="fw-semibold" id="cuentaUsuario">0</span></td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/usuarios(rol='USUARIO')}"
+                                       title="Ver usuarios con este rol" aria-label="Ver usuarios con rol USUARIO">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-secondary mb-0">
+                        Los roles son fijos. Para cambiar el rol de una persona, ve a Usuarios y usa el botón de editar.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Detalle de permisos. -->
+            <section class="card equipo-panel">
+                <div class="card-body p-3">
+                    <h2 class="h5 fw-semibold mb-3">Detalle de permisos</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle equipo-table">
+                            <thead>
+                            <tr>
+                                <th>Capacidad</th>
+                                <th class="text-center">Administrador</th>
+                                <th class="text-center">Líder de proyecto*</th>
+                                <th class="text-center">Usuario</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>Iniciar sesión (sesión o token JWT)</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Ver sus proyectos y tareas, y cambiar el estado de las suyas</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Crear proyectos propios</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Crear proyectos asignando a cualquier responsable</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-dash-circle text-secondary"></i></td>
+                                <td class="text-center"><i class="bi bi-dash-circle text-secondary"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Editar proyecto, equipo, tareas y recursos</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i> todos</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i> los suyos</td>
+                                <td class="text-center"><i class="bi bi-dash-circle text-secondary"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Crear especialidades</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-dash-circle text-secondary"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Editar y eliminar especialidades</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-dash-circle text-secondary"></i></td>
+                                <td class="text-center"><i class="bi bi-dash-circle text-secondary"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Gestionar usuarios, roles y bloqueo de cuentas</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-dash-circle text-secondary"></i></td>
+                                <td class="text-center"><i class="bi bi-dash-circle text-secondary"></i></td>
+                            </tr>
+                            <tr>
+                                <td>Editar o eliminar su propia cuenta</td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                                <td class="text-center"><i class="bi bi-check-circle-fill text-success"></i></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-secondary mb-0">
+                        * «Líder de proyecto» no es un rol guardado: es un usuario que figura como responsable
+                        de un proyecto. El sistema solo guarda dos roles: Administrador y Usuario.
+                    </p>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragmentos :: scripts}"></th:block>
+<script th:src="@{/js/admin-roles.js}"></script>
+</body>
+</html>

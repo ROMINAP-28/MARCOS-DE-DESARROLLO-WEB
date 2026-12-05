@@ -1,0 +1,17 @@
+/* Informes: filtros, gráficos y tabla de resultados */
+.informes-tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+.informes-tipo {
+    border: 1px solid #d9e0ec; background: #fff; color: #334155; border-radius: 999px;
+    padding: 6px 14px; font-size: .88rem; cursor: pointer; transition: all .15s ease;
+}
+.informes-tipo:hover { border-color: #3b82f6; color: #1d4ed8; }
+.informes-tipo.activo { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.informes-grafico { position: relative; height: 260px; }
+.informes-tabla th { white-space: nowrap; font-size: .82rem; color: #64748b; }
+.informes-tabla td { font-size: .9rem; }
+.reportes-stat-icon.icon-red { background: #fee2e2; color: #dc2626; }
+
+/* Modo oscuro */
+[data-bs-theme="dark"] .informes-tipo { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+[data-bs-theme="dark"] .informes-tipo.activo { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+[data-bs-theme="dark"] .reportes-stat-icon.icon-red { background: rgba(220, 38, 38, .2); color: #f87171; }
