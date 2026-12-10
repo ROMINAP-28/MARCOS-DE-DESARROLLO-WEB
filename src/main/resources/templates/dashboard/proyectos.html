@@ -655,10 +655,11 @@
                             </label>
 
                             <input id="fechaInicio"
-                                   type="date"
-                                   class="form-control"
-                                   v-model="formulario.fechaInicio"
-                                   required>
+                                type="date"
+                                class="form-control"
+                                v-model="formulario.fechaInicio"
+                                :min="fechaMinimaHoy"
+                                required>
 
                         </div>
 
@@ -673,11 +674,11 @@
                             </label>
 
                             <input id="fechaFin"
-                                   type="date"
-                                   class="form-control"
-                                   :min="formulario.fechaInicio || undefined"
-                                   v-model="formulario.fechaFin"
-                                   required>
+                                type="date"
+                                class="form-control"
+                                :min="fechaMinimaFin"
+                                v-model="formulario.fechaFin"
+                                required>
 
                         </div>
 
@@ -1079,7 +1080,6 @@
 
 </div>
 
-
 <!-- Vue.js: framework reactivo. -->
 <script th:src="@{/js/csrf.js}"></script>
 <script th:src="@{/js/avisos-tiempo-real.js}"></script>
@@ -1088,7 +1088,5 @@
 
 <!-- Vue.js: lógica independiente de la página. -->
 <script th:src="@{/js/proyectos.js}"></script>
-
-
 </body>
 </html>
