@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Tareas')}"></head>
+<body class="bg-light">
+
+<div id="tareasAdminApp" class="container-fluid p-0">
+    <div class="dashboard-layout d-flex">
+        <aside th:replace="~{admin/fragmentos :: lateral}"></aside>
+
+        <main class="dashboard-main flex-grow-1 equipo-main">
+
+            <header class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <div class="text-secondary small mb-1">Administración / Tareas</div>
+                    <h1 class="h3 fw-semibold mb-1">Tareas</h1>
+                    <p class="text-secondary mb-0">Gestiona todas las tareas del sistema.</p>
+                </div>
+                <button class="btn btn-primary" type="button" id="btnNuevaTarea">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Crear nueva tarea
+                </button>
+            </header>
+
+            <div id="mensajeAdmin" role="status" hidden></div>
+
+            <!-- Filtros -->
+            <section class="card equipo-panel mb-4">
+                <div class="card-body">
+                    <form id="formFiltros" class="row g-3 align-items-center">
+                        <div class="col-12 col-lg-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input id="filtroTexto" type="search" class="form-control" placeholder="Buscar tareas..."
+                                       aria-label="Buscar tareas">
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <select id="filtroProyecto" class="form-select" aria-label="Filtrar por proyecto">
+                                <option value="">Todos los proyectos</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <select id="filtroEstado" class="form-select" aria-label="Filtrar por estado">
+                                <option value="">Todos los estados</option>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="En progreso">En progreso</option>
+                                <option value="Completada">Completada</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <select id="filtroPrioridad" class="form-select" aria-label="Filtrar por prioridad">
+                                <option value="">Todas las prioridades</option>
+                                <option value="Baja">Baja</option>
+                                <option value="Media">Media</option>
+                                <option value="Alta">Alta</option>
+                                <option value="Urgente">Urgente</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Resumen -->
+            <section class="row g-3 mb-4" aria-label="Resumen de tareas">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <article class="card equipo-stat-card h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="equipo-stat-icon icon-blue"><i class="bi bi-list-task"></i></div>
+                            <div>
+                                <div class="text-secondary small">Total de tareas</div>
+                                <div class="h3 fw-bold mb-0" id="totalTareas">0</div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <article class="card equipo-stat-card h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="equipo-stat-icon icon-orange"><i class="bi bi-clock"></i></div>
+                            <div>
+                                <div class="text-secondary small">Pendientes</div>
+                                <div class="h3 fw-bold mb-0" id="totalPendientes">0</div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <article class="card equipo-stat-card h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="equipo-stat-icon icon-green"><i class="bi bi-arrow-repeat"></i></div>
+                            <div>
+                                <div class="text-secondary small">En progreso</div>
+                                <div class="h3 fw-bold mb-0" id="totalProgreso">0</div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <article class="card equipo-stat-card h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="equipo-stat-icon icon-purple"><i class="bi bi-check-circle"></i></div>
+                            <div>
+                                <div class="text-secondary small">Completadas</div>
+                                <div class="h3 fw-bold mb-0" id="totalCompletadas">0</div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Tabla -->
+            <section class="card equipo-panel">
+                <div class="card-body p-3">
+
+                    <!-- Barra de vistas: Tabla / Kanban -->
+                    <div class="task-viewbar px-1 pt-0">
+                        <div>
+                            <strong>Listado de tareas</strong>
+                            <span class="text-secondary small ms-2" id="textoResultados">0 resultado(s)</span>
+                        </div>
+                        <div class="task-view-switch">
+                            <button type="button" id="vistaTabla" class="active">
+                                <i class="bi bi-list-ul me-1"></i>Tabla
+                            </button>
+                            <button type="button" id="vistaKanban">
+                                <i class="bi bi-kanban me-1"></i>Kanban
+                            </button>
+                            <button type="button" id="vistaCalendario">
+                                <i class="bi bi-calendar3 me-1"></i>Calendario
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vista Kanban -->
+                    <div id="tableroKanban" class="kanban-board" hidden></div>
+                    
+                    <!-- Vista Calendario -->
+                    <div id="contenedorCalendario" class="calendar-container" hidden></div>
+
+                    <!-- Vista Tabla -->
+                    <div id="contenedorTabla">
+                    <div class="table-responsive">
+                        <table class="table align-middle equipo-table">
+
+                            <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Proyecto</th>
+                                <th>Responsable</th>
+                                <th>Fecha inicio</th>
+                                <th>Fecha fin</th>
+                                <th>Estado</th>
+                                <th>Prioridad</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody id="tablaTareas"></tbody>
+                        </table>
+                    </div>
+                    <div id="sinResultados" class="text-center text-secondary py-4" hidden>
+                        No se encontraron tareas.
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+                        <small class="text-secondary" id="textoPagina"></small>
+                        <nav aria-label="Paginación de tareas">
+                            <ul class="pagination pagination-sm mb-0" id="paginacion"></ul>
+                        </nav>
+                    </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: crear o editar tarea -->
+    <div class="modal fade" id="modalTarea" tabindex="-1" aria-labelledby="tituloModalTarea" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <form class="modal-content" id="formTarea">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5 fw-semibold" id="tituloModalTarea">Crear nueva tarea</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="tareaId">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="tareaTitulo">Título <span class="text-danger">*</span></label>
+                            <input class="form-control" id="tareaTitulo" maxlength="150" required
+                                   placeholder="Ingresa el título de la tarea">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tareaProyecto">Proyecto <span class="text-danger">*</span></label>
+                            <select class="form-select" id="tareaProyecto" required>
+                                <option value="">Selecciona un proyecto</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tareaResponsable">Responsable <span class="text-danger">*</span></label>
+                            <select class="form-select" id="tareaResponsable" required>
+                                <option value="">Selecciona un responsable</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tareaInicio">Fecha de inicio <span class="text-danger">*</span></label>
+                            <input class="form-control" id="tareaInicio" type="date" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tareaFin">Fecha de fin <span class="text-danger">*</span></label>
+                            <input class="form-control" id="tareaFin" type="date" required>
+                            <div class="input-ayuda mt-1">Solo se permite hoy o fechas posteriores</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tareaEstado">Estado <span class="text-danger">*</span></label>
+                            <select class="form-select" id="tareaEstado" required>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="En progreso">En progreso</option>
+                                <option value="Completada">Completada</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tareaPrioridad">Prioridad <span class="text-danger">*</span></label>
+                            <select class="form-select" id="tareaPrioridad" required>
+                                <option value="">Prioridad</option>
+                                <option value="Baja">Baja</option>
+                                <option value="Media">Media</option>
+                                <option value="Alta">Alta</option>
+                                <option value="Urgente">Urgente</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="tareaDescripcion">Descripción</label>
+                            <textarea class="form-control" id="tareaDescripcion" rows="4" maxlength="500"
+                                      placeholder="Describe la tarea..."></textarea>
+                        </div>
+                    </div>
+                    <div id="errorTarea" class="text-danger small mt-3" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnGuardarTarea">Guardar tarea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: detalle de la tarea (ícono del ojo) -->
+    <div class="modal fade" id="modalDetalleTarea" tabindex="-1" aria-labelledby="tituloDetalleTarea" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5 fw-semibold" id="tituloDetalleTarea">Detalle de la tarea</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <div class="col-md-7">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-check-circle-fill text-primary fs-4" aria-hidden="true"></i>
+                                <h3 class="h5 fw-semibold mb-0" id="detTitulo"></h3>
+                                <span id="detEstado"></span>
+                            </div>
+                            <p class="text-secondary" id="detDescripcion"></p>
+                            <ul class="tarea-detalle-lista">
+                                <li><i class="bi bi-folder"></i><span class="etiqueta">Proyecto:</span><span id="detProyecto"></span></li>
+                                <li><i class="bi bi-person"></i><span class="etiqueta">Responsable:</span><span id="detResponsable"></span></li>
+                                <li><i class="bi bi-calendar-event"></i><span class="etiqueta">Fecha inicio:</span><span id="detInicio"></span></li>
+                                <li><i class="bi bi-calendar-check"></i><span class="etiqueta">Fecha fin:</span><span id="detFin"></span></li>
+                                <li><i class="bi bi-flag"></i><span class="etiqueta">Prioridad:</span><span id="detPrioridad"></span></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="tarea-progreso-caja">
+                                <div class="fw-semibold mb-2">Progreso</div>
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <div class="progress flex-grow-1" role="progressbar" aria-label="Progreso de la tarea">
+                                        <div class="progress-bar" id="detProgresoBarra" style="width:0%"></div>
+                                    </div>
+                                    <span class="small fw-semibold" id="detProgresoTexto">0%</span>
+                                </div>
+                                <div class="fw-semibold mb-2">Miembros del equipo</div>
+                                <div class="d-flex align-items-center ps-1" id="detMiembros"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{admin/fragmentos :: scripts}"></th:block>
+<script th:src="@{/js/admin-tareas.js}"></script>
+</body>
+</html>
