@@ -1,6 +1,8 @@
+
 package com.gestionproyectos.Controller;
 
-import com.gestionproyectos.Reportes.ExportadorArchivos;
+import com.gestionproyectos.Reportes.ExportadorExcel;
+import com.gestionproyectos.Reportes.ExportadorPdf;
 import com.gestionproyectos.config.UsuarioPrincipal;
 import com.gestionproyectos.dto.UsuarioDto;
 import com.gestionproyectos.dto.UsuarioActualizarRequest;
@@ -8,7 +10,9 @@ import com.gestionproyectos.repository.UsuarioRepository;
 import com.gestionproyectos.service.IUsuarioServicio;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -31,6 +35,9 @@ public class UsuarioController {
     private final IUsuarioServicio usuarioServicio;
     private final UsuarioRepository usuarios;
 
+    private final ExportadorPdf exportadorPdf = new ExportadorPdf();
+    private final ExportadorExcel exportadorExcel = new ExportadorExcel();
+
     public UsuarioController(IUsuarioServicio usuarioServicio) {
         this(usuarioServicio, null);
     }
@@ -51,27 +58,53 @@ public class UsuarioController {
         return usuarioServicio.buscarUsuarioPorId(id);
     }
 
+    // GET /api/miembro3/usuarios/excel
     @GetMapping("/excel")
     @Transactional(readOnly = true)
-    public ResponseEntity<byte[]> exportarExcel(@AuthenticationPrincipal UsuarioPrincipal usuario)
-            throws IOException {
+    public ResponseEntity<byte[]> exportarExcel(
+            @AuthenticationPrincipal UsuarioPrincipal usuario) throws IOException {
+
         boolean admin = "ADMIN".equalsIgnoreCase(usuario.getRol());
-        return ExportadorArchivos.excel("usuarios", "Usuarios",
-                columnasExportacion(admin), filasExportacion(admin));
+
+        byte[] archivo = exportadorExcel.generar(
+                "Usuarios",
+                columnasExportacion(admin),
+                filasExportacion(admin)
+        );
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=usuarios.xlsx")
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(archivo);
     }
 
+    // GET /api/miembro3/usuarios/pdf
     @GetMapping("/pdf")
     @Transactional(readOnly = true)
-    public ResponseEntity<byte[]> exportarPdf(@AuthenticationPrincipal UsuarioPrincipal usuario) {
+    public ResponseEntity<byte[]> exportarPdf(
+            @AuthenticationPrincipal UsuarioPrincipal usuario) {
+
         boolean admin = "ADMIN".equalsIgnoreCase(usuario.getRol());
-        return ExportadorArchivos.pdf("usuarios", "Reporte de usuarios",
-                columnasExportacion(admin), filasExportacion(admin));
+
+        byte[] archivo = exportadorPdf.generar(
+                "Reporte de usuarios",
+                columnasExportacion(admin),
+                filasExportacion(admin)
+        );
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=usuarios.pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(archivo);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or @accesoProyecto.esUsuario(#id)")
     public UsuarioDto actualizarUsuario(@PathVariable Integer id,
-                                        @Valid @RequestBody UsuarioActualizarRequest request) {
+            @Valid @RequestBody UsuarioActualizarRequest request) {
         return usuarioServicio.actualizarUsuario(id, request);
     }
 
@@ -88,9 +121,12 @@ public class UsuarioController {
     @PreAuthorize("hasRole('ADMIN') or @accesoProyecto.esUsuario(#id)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminarUsuario(@PathVariable Integer id, HttpServletRequest request,
-                                HttpServletResponse response, Authentication authentication) {
+            HttpServletResponse response, Authentication authentication) {
+
         usuarioServicio.eliminarUsuario(id);
-        // Solo se cierra la sesión si la persona eliminó su propia cuenta (un administrador no se desconecta).
+
+        // Solo se cierra la sesión si la persona eliminó su propia cuenta.
+        // Un administrador no se desconecta.
         if (esCuentaPropia(id, authentication)) {
             new SecurityContextLogoutHandler().logout(request, response, authentication);
         }
@@ -101,28 +137,41 @@ public class UsuarioController {
             return Arrays.asList("ID", "Nombre", "Correo", "Teléfono", "Rol",
                     "Especialidad", "Fecha de registro");
         }
-        return Arrays.asList("ID", "Nombre", "Correo", "Hash de contraseña (omitido por seguridad)",
+
+        return Arrays.asList("ID", "Nombre", "Correo",
+                "Hash de contraseña (omitido por seguridad)",
                 "Teléfono", "Rol", "ID de especialidad", "Especialidad",
-                "Notificaciones de tareas", "Recordatorios de fechas", "Menciones en comentarios",
-                "Fecha de registro");
+                "Notificaciones de tareas", "Recordatorios de fechas",
+                "Menciones en comentarios", "Fecha de registro");
     }
 
     private List<List<Object>> filasExportacion(boolean admin) {
         if (!admin) {
             return usuarioServicio.listarUsuarios().stream()
-                    .map(u -> Arrays.<Object>asList(u.id(), u.nombre(), u.correo(), u.telefono(),
+                    .map(u -> Arrays.<Object>asList(
+                            u.id(), u.nombre(), u.correo(), u.telefono(),
                             u.rol(), u.especialidad(), u.fechaRegistro()))
                     .toList();
         }
+
         if (usuarios == null) {
-            throw new IllegalStateException("El repositorio de usuarios no está disponible para exportar.");
+            throw new IllegalStateException(
+                    "El repositorio de usuarios no está disponible para exportar.");
         }
+
         return usuarios.findAllByOrderByNombreAsc().stream()
-                .map(u -> Arrays.<Object>asList(u.getIdUsuario(), u.getNombre(), u.getEmail(),
-                        "OMITIDO POR SEGURIDAD", u.getTelefono(), u.getRol(),
+                .map(u -> Arrays.<Object>asList(
+                        u.getIdUsuario(),
+                        u.getNombre(),
+                        u.getEmail(),
+                        "OMITIDO POR SEGURIDAD",
+                        u.getTelefono(),
+                        u.getRol(),
                         u.getEspecialidad() == null ? null : u.getEspecialidad().getIdEspecialidad(),
                         u.getEspecialidad() == null ? null : u.getEspecialidad().getNombreEspecialidad(),
-                        u.getNotifTareas(), u.getRecordatoriosFechas(), u.getMencionesComentarios(),
+                        u.getNotifTareas(),
+                        u.getRecordatoriosFechas(),
+                        u.getMencionesComentarios(),
                         u.getFechaRegistro()))
                 .toList();
     }
