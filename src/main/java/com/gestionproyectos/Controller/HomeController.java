@@ -1,4 +1,3 @@
-
 package com.gestionproyectos.Controller;
 
 import com.gestionproyectos.service.RecuperacionPasswordServicio;
@@ -110,10 +109,13 @@ public class HomeController {
     }
 
     @GetMapping("/tareas")
-    public String mostrarTareas() {
+    public String mostrarTareas(@AuthenticationPrincipal UsuarioPrincipal usuario) {
+        if (usuario != null && "ADMIN".equals(usuario.getRol())) {
+            return "redirect:/admin/tareas";
+        }
         return "dashboard/tareas";
     }
-
+    
     @GetMapping("/equipo")
     public String mostrarEquipo() {
         return "dashboard/equipo";
