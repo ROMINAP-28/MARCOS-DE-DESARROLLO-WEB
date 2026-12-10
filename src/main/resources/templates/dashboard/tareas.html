@@ -650,24 +650,25 @@
                                         Fecha de inicio 
 
                                     </label>
-
-                                    <input id="fechaInicioTarea" v-model="formulario.fechaInicio" type="date"
-                                        class="form-control">
-
+                                    <input id="fechaInicioTarea"
+                                        v-model="formulario.fechaInicio"
+                                        type="date"
+                                        class="form-control"
+                                        :min="fechaMinimaHoy">
                                 </div>
 
                                 <!-- Fecha de fin -->
                                 <div class="col-md-6">
 
                                     <label for="fechaFinTarea" class="form-label">
-
                                         Fecha de fin *
-
                                     </label>
-
-                                    <input id="fechaFinTarea" v-model="formulario.fechaFin" type="date"
-                                        class="form-control" required>
-
+                                    <input id="fechaFinTarea"
+                                        v-model="formulario.fechaFin"
+                                        type="date"
+                                        class="form-control"
+                                        :min="fechaMinimaFin"
+                                        required>
                                 </div>
 
                                 <!-- Prioridad -->
