@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -61,16 +60,40 @@
                             Contraseña
                         </label>
 
-                        <div class="input-group input-group-lg">
-                            <input
-                                    type="password"
-                                    id="contrasena"
-                                    name="contrasena"
-                                    class="form-control"
-                                    placeholder="Ingresa tu contraseña"
-                                    autocomplete="current-password"
-                                    required>
-                        </div>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="contrasena"
+                            name="contrasena"
+                            class="form-control form-control-lg"
+                            placeholder="Ingresa tu contraseña"
+                            autocomplete="current-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="mostrarPasswordLogin"
+                            aria-label="Mostrar contraseña"
+                            title="Mostrar contraseña">
+
+                            <!-- Ojo tachado: contraseña oculta -->
+                            <svg id="ojoCerradoLogin" viewBox="0 0 24 24">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                                <line x1="3" y1="3" x2="21" y2="21"/>
+                            </svg>
+
+                            <!-- Ojo abierto: contraseña visible -->
+                            <svg id="ojoAbiertoLogin" viewBox="0 0 24 24"
+                                style="display:none">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+
+                        </button>
+                    </div>
+
                     </div>
 
                     <div class="text-end mb-4">
@@ -117,5 +140,42 @@
     </div>
 </main>
 
+</body>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const campo = document.getElementById('contrasena');
+    const boton = document.getElementById('mostrarPasswordLogin');
+
+    const ojoCerrado = document.getElementById('ojoCerradoLogin');
+    const ojoAbierto = document.getElementById('ojoAbiertoLogin');
+
+    boton.addEventListener('click', function () {
+
+        const estaOculta = campo.type === 'password';
+
+        if (estaOculta) {
+            campo.type = 'text';
+            ojoCerrado.style.display = 'none';
+            ojoAbierto.style.display = 'block';
+
+            boton.setAttribute('aria-label', 'Ocultar contraseña');
+            boton.setAttribute('title', 'Ocultar contraseña');
+
+        } else {
+            campo.type = 'password';
+            ojoCerrado.style.display = 'block';
+            ojoAbierto.style.display = 'none';
+
+            boton.setAttribute('aria-label', 'Mostrar contraseña');
+            boton.setAttribute('title', 'Mostrar contraseña');
+        }
+
+    });
+
+});
+</script>
 </body>
 </html>
