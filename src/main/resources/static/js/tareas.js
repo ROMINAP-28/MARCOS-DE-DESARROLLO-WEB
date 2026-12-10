@@ -1,4 +1,3 @@
-
 /* Tareas + Kanban + calendario + drag-and-drop + API REST. */
 const { createApp } = Vue;
 
@@ -44,7 +43,16 @@ createApp({
     },
 
     computed: {
+        fechaMinimaHoy() {
+            return this.obtenerFechaLocal();
+        },
 
+        fechaMinimaFin() {
+            return this.formulario.fechaInicio &&
+                this.formulario.fechaInicio > this.fechaMinimaHoy
+                ? this.formulario.fechaInicio
+                : this.fechaMinimaHoy;
+        },
         proyectosGestionados() {
             return this.proyectosCatalogo.filter(p =>
                 Number(p.idResponsable) === Number(this.idUsuarioActual)
@@ -320,6 +328,25 @@ createApp({
                 return;
             }
 
+            const hoy = this.obtenerFechaLocal();
+
+            if (this.formulario.fechaInicio &&
+                this.formulario.fechaInicio < hoy) {
+
+                this.mensajeError =
+                    'La fecha de inicio debe ser hoy o una fecha posterior.';
+                return;
+            }
+
+            if (this.formulario.fechaFin < hoy ||
+                (this.formulario.fechaInicio &&
+                this.formulario.fechaFin < this.formulario.fechaInicio)) {
+
+                this.mensajeError =
+                    'La fecha de fin debe ser hoy o posterior a la fecha de inicio.';
+                return;
+            }
+
             try {
                 const esEdicion = this.modoEdicion;
 
@@ -545,6 +572,15 @@ createApp({
             return partes.length === 3
                 ? `${partes[2]}/${partes[1]}/${partes[0]}`
                 : fecha;
+        },
+
+        obtenerFechaLocal() {
+            const hoy = new Date();
+            const anio = hoy.getFullYear();
+            const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dia = String(hoy.getDate()).padStart(2, '0');
+
+            return `${anio}-${mes}-${dia}`;
         }
     }
 }).mount('#app');
