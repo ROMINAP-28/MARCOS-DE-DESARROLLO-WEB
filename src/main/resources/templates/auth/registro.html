@@ -112,9 +112,10 @@
                     <div class="mb-3">
                         <label for="contrasenaRegistro" class="form-label fw-semibold">
                             Contraseña
-                        </label>
-                        <input
-                                type="password"
+                        </label>               
+                        <div class="password-wrapper">
+                            <input
+                                :type="mostrarContrasena ? 'text' : 'password'"
                                 id="contrasenaRegistro"
                                 class="form-control form-control-lg"
                                 placeholder="Mínimo 8 caracteres"
@@ -122,20 +123,67 @@
                                 autocomplete="new-password"
                                 minlength="8"
                                 required>
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                @click="mostrarContrasena = !mostrarContrasena"
+                                :aria-label="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                                title="Mostrar u ocultar contraseña">
+
+                                <!-- Ojo tachado -->
+                                <svg v-if="!mostrarContrasena" viewBox="0 0 24 24">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <line x1="3" y1="3" x2="21" y2="21"/>
+                                </svg>
+
+                                <!-- Ojo abierto -->
+                                <svg v-else viewBox="0 0 24 24">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+
+                            </button>
+                        </div>
                     </div>
 
                     <div class="mb-3">
                         <label for="confirmarContrasena" class="form-label fw-semibold">
                             Confirmar contraseña
                         </label>
-                        <input
-                                type="password"
+                        <div class="password-wrapper">
+                            <input
+                                :type="mostrarConfirmarContrasena ? 'text' : 'password'"
                                 id="confirmarContrasena"
                                 class="form-control form-control-lg"
                                 placeholder="Vuelve a escribir tu contraseña"
                                 v-model="confirmarContrasena"
                                 autocomplete="new-password"
                                 required>
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                @click="mostrarConfirmarContrasena = !mostrarConfirmarContrasena"
+                                :aria-label="mostrarConfirmarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                                title="Mostrar u ocultar contraseña">
+
+                                <!-- Ojo tachado -->
+                                <svg v-if="!mostrarConfirmarContrasena" viewBox="0 0 24 24">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <line x1="3" y1="3" x2="21" y2="21"/>
+                                </svg>
+
+                                <!-- Ojo abierto -->
+                                <svg v-else viewBox="0 0 24 24">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+
+                            </button>
+                        </div>
                     </div>
 
                     <div class="form-check mb-3">
@@ -200,7 +248,9 @@
                 confirmarContrasena: '',
                 aceptaTerminos: false,
                 mensaje: '',
-                tipoMensaje: ''
+                tipoMensaje: '',
+                mostrarContrasena: false,
+                mostrarConfirmarContrasena: false,
             };
         },
         mounted() {
