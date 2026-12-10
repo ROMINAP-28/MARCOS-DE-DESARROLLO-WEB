@@ -63,6 +63,16 @@
                     inicio.setAttribute('aria-current', 'page');
                 }
             }
+            
+            // El Administrador gestiona las tareas en su propia pantalla: /admin/tareas.
+            const tareasEnlace = aside.querySelector('a.nav-link[href="/tareas"]');
+            if (tareasEnlace) {
+                tareasEnlace.setAttribute('href', '/admin/tareas');
+                if (window.location.pathname.replace(/\/+$/, '') === '/admin/tareas') {
+                    tareasEnlace.classList.add('active');
+                    tareasEnlace.setAttribute('aria-current', 'page');
+                }
+            }
             if (aside.querySelector('.sidebar-admin')) return;
             const bloque = el('div', 'sidebar-admin');
             bloque.append(el('div', 'sidebar-seccion', 'ADMINISTRACIÓN'), crearNav(ITEMS_ADMIN, 'Administración'));
