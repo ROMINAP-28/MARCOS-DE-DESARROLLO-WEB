@@ -19,4 +19,7 @@ public class AdminPaginasController {
 
     @GetMapping("/admin/seguridad")
     public String seguridad() { return "admin/seguridad"; }
+
+    @GetMapping("/admin/tareas")
+    public String tareas() { return "admin/tareas"; }
 }
