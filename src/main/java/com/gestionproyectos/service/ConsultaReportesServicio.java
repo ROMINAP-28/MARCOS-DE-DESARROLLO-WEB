@@ -7,11 +7,9 @@ import com.gestionproyectos.dto.ReporteConsultaRequest;
 import com.gestionproyectos.exception.RecursoNoEncontradoException;
 import com.gestionproyectos.exception.SolicitudInvalidaException;
 import com.gestionproyectos.model.Proyecto;
-import com.gestionproyectos.model.Recurso;
 import com.gestionproyectos.model.Tarea;
 import com.gestionproyectos.repository.ProyectoRepository;
 import com.gestionproyectos.repository.ProyectoUsuarioRepository;
-import com.gestionproyectos.repository.RecursoRepository;
 import com.gestionproyectos.repository.TareaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,14 +27,12 @@ public class ConsultaReportesServicio {
     private final ProyectoRepository proyectos;
     private final TareaRepository tareas;
     private final ProyectoUsuarioRepository participaciones;
-    private final RecursoRepository recursos;
 
     public ConsultaReportesServicio(ProyectoRepository proyectos, TareaRepository tareas,
-                                   ProyectoUsuarioRepository participaciones, RecursoRepository recursos) {
+                                    ProyectoUsuarioRepository participaciones) {
         this.proyectos = proyectos;
         this.tareas = tareas;
         this.participaciones = participaciones;
-        this.recursos = recursos;
     }
 
     public IndicadoresReportesDto indicadores() {
@@ -71,12 +67,8 @@ public class ConsultaReportesServicio {
             throw new SolicitudInvalidaException("La fecha inicial no puede ser posterior a la final.");
         }
         if (request.tipo() == null
-                || !List.of("avance", "tareas", "equipo", "recursos").contains(request.tipo())) {
+                || !List.of("avance", "tareas", "equipo").contains(request.tipo())) {
             throw new SolicitudInvalidaException("Tipo de reporte no válido.");
-        }
-        if ("recursos".equals(request.tipo())
-                && (request.fechaDesde() != null || request.fechaHasta() != null)) {
-            throw new SolicitudInvalidaException("Los recursos no tienen fecha; elimina el filtro de fechas.");
         }
         String proyecto = request.idProyecto() == null ? "Todos los proyectos" : proyectos
                 .findById(request.idProyecto())
@@ -87,7 +79,6 @@ public class ConsultaReportesServicio {
             case "avance" -> avance(request, visibles);
             case "tareas" -> tareas(request, visibles);
             case "equipo" -> equipo(request, visibles);
-            case "recursos" -> recursos(request, visibles);
             default -> throw new IllegalStateException("Tipo no validado");
         };
         return new ReporteConsultaDto(request.tipo(), proyecto, LocalDateTime.now(),
@@ -128,15 +119,6 @@ public class ConsultaReportesServicio {
                 indicador("Activas", datos.stream().filter(p -> "Activo".equals(p.getEstado())).count()),
                 indicador("Inactivas", datos.stream().filter(p -> "Inactivo".equals(p.getEstado())).count()),
                 indicador("Pendientes", datos.stream().filter(p -> "Pendiente".equals(p.getEstado())).count()));
-    }
-
-    private List<IndicadorDto> recursos(ReporteConsultaRequest request, Set<Integer> visibles) {
-        List<Recurso> datos = recursos.findAll().stream()
-                .filter(r -> visible(visibles, r.getProyecto().getIdProyecto()))
-                .filter(r -> coincide(request.idProyecto(), r.getProyecto().getIdProyecto())).toList();
-        return List.of(indicador("Recursos registrados", datos.size()),
-                indicador("Unidades registradas", datos.stream().mapToLong(Recurso::getCantidad).sum()),
-                indicador("Tipos de recurso", datos.stream().map(Recurso::getTipoRecurso).distinct().count()));
     }
 
     private boolean coincide(Integer solicitado, Integer real) {

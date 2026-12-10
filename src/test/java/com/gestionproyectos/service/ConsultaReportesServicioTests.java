@@ -26,7 +26,6 @@ class ConsultaReportesServicioTests {
     @Autowired UsuarioRepository usuarios;
     @Autowired TareaRepository tareas;
     @Autowired ProyectoUsuarioRepository participaciones;
-    @Autowired RecursoRepository recursos;
 
     @Test
     void filtraRegistrosPostgreSQLPorProyectoYFechasSegunTipo() {
@@ -42,8 +41,6 @@ class ConsultaReportesServicioTests {
         tarea(primero, usuario, "Completada", LocalDate.of(2026, 11, 15));
         tarea(segundo, usuario, "Pendiente", LocalDate.of(2026, 10, 15));
         participacion(primero, usuario, LocalDateTime.of(2026, 11, 12, 9, 0));
-        recurso(primero, "Equipo", 3);
-        recurso(segundo, "Licencia", 7);
 
         var avance = servicio.consultar(filtro("avance", primero.getIdProyecto(), "2026-11-01", "2026-11-30"));
         assertEquals("Primero", avance.proyecto());
@@ -60,11 +57,6 @@ class ConsultaReportesServicioTests {
         assertEquals("1", resumen(equipo).get("Participaciones"));
         assertEquals("1", resumen(equipo).get("Activas"));
 
-        var recursosResultado = servicio.consultar(filtro("recursos", primero.getIdProyecto(), null, null));
-        assertEquals("1", resumen(recursosResultado).get("Recursos registrados"));
-        assertEquals("3", resumen(recursosResultado).get("Unidades registradas"));
-        assertEquals("1", resumen(recursosResultado).get("Tipos de recurso"));
-
         assertEquals("0", resumen(servicio.consultar(filtro("avance", segundo.getIdProyecto(),
                 "2026-11-01", "2026-11-30"))).get("Proyectos"));
         assertTrue(servicio.indicadores().proyectosActivos() >= 1);
@@ -78,7 +70,7 @@ class ConsultaReportesServicioTests {
         assertThrows(SolicitudInvalidaException.class,
                 () -> servicio.consultar(filtro("tareas", null, "2026-12-01", "2026-11-01")));
         assertThrows(SolicitudInvalidaException.class,
-                () -> servicio.consultar(filtro("recursos", null, "2026-11-01", null)));
+                () -> servicio.consultar(filtro("recursos", null, null, null)));
         assertThrows(RecursoNoEncontradoException.class,
                 () -> servicio.consultar(filtro("avance", Integer.MAX_VALUE, null, null)));
     }
@@ -126,14 +118,5 @@ class ConsultaReportesServicioTests {
         pu.setEstado("Activo");
         pu.setFechaAsignacion(fecha);
         participaciones.save(pu);
-    }
-
-    private void recurso(Proyecto proyecto, String tipo, int cantidad) {
-        Recurso recurso = new Recurso();
-        recurso.setNombreRecurso("Recurso reporte");
-        recurso.setTipoRecurso(tipo);
-        recurso.setCantidad(cantidad);
-        recurso.setProyecto(proyecto);
-        recursos.save(recurso);
     }
 }

@@ -86,10 +86,6 @@ public class Usuario {
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.REMOVE)
     private List<Notificacion> notificaciones;
 
-
-    @OneToMany(mappedBy = "usuario")
-    private List<Comentario> comentarios;
-
     // Al eliminar la cuenta se elimina también su historial de informes (evita error de clave foránea).
     @OneToMany(mappedBy = "usuarioGenerador", cascade = CascadeType.REMOVE)
     private List<Reporte> reportesGenerados;

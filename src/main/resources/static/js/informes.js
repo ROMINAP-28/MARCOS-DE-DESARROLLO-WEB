@@ -10,7 +10,6 @@
         { id: 'avance', nombre: 'Avance de proyectos', icono: 'bi-kanban' },
         { id: 'tareas', nombre: 'Tareas', icono: 'bi-list-check' },
         { id: 'equipo', nombre: 'Participación del equipo', icono: 'bi-people' },
-        { id: 'recursos', nombre: 'Recursos', icono: 'bi-box-seam' },
         { id: 'estadistico', nombre: 'Estadístico general', icono: 'bi-pie-chart' },
         { id: 'historial', nombre: 'Historial de reportes', icono: 'bi-clock-history' }
     ];
@@ -100,10 +99,6 @@
                         columnas: ['Integrante', 'Especialidad', 'Proyectos', 'Tareas asignadas', 'Completadas', 'Cumplimiento %'],
                         filas: d.equipo.map(e => [e.nombre, e.especialidad, e.proyectosAsignados, e.tareasAsignadas,
                             e.tareasCompletadas, e.cumplimiento])
-                    };
-                    case 'recursos': return {
-                        columnas: ['Recurso', 'Tipo', 'Proyecto', 'Cantidad asignada', 'Estado'],
-                        filas: d.recursos.map(r => [r.nombre, r.tipo, r.proyecto, r.cantidad, r.estado])
                     };
                     default: return {
                         columnas: ['Indicador', 'Valor'],
@@ -232,9 +227,6 @@
                     'Avance %', 100));
                 crear('graficoEquipo', barras(d.equipo.map(e => e.nombre), d.equipo.map(e => e.cumplimiento),
                     'Cumplimiento %', 100));
-                const porTipo = {};
-                d.recursos.forEach(r => { porTipo[r.tipo] = (porTipo[r.tipo] || 0) + r.cantidad; });
-                crear('graficoRecursos', barras(Object.keys(porTipo), Object.values(porTipo), 'Cantidad asignada'));
             },
             imagenGrafico(id) {
                 const lienzo = document.getElementById(id);
@@ -305,9 +297,9 @@
                         y = doc.lastAutoTable.finalY + 14;
 
                         const ids = this.filtros.tipo === 'estadistico'
-                            ? ['graficoEstados', 'graficoAvance', 'graficoEquipo', 'graficoRecursos']
+                            ? ['graficoEstados', 'graficoAvance', 'graficoEquipo']
                             : { avance: ['graficoAvance', 'graficoEstados'], tareas: ['graficoEstados'],
-                                equipo: ['graficoEquipo'], recursos: ['graficoRecursos'] }[this.filtros.tipo] || [];
+                                equipo: ['graficoEquipo'] }[this.filtros.tipo] || [];
                         const imagenes = ids.map(id => this.imagenGrafico(id)).filter(Boolean);
                         if (imagenes.length) {
                             const porFila = Math.min(imagenes.length, 2);
@@ -398,8 +390,6 @@
                             t.prioridad || '', t.estado, t.fechaFin || '', t.vencida ? 'Sí' : 'No']), [34, 28, 24, 12, 14, 14, 10]);
                     } else if (this.filtros.tipo === 'equipo') {
                         hoja('Equipo', this.tabla.columnas, this.tabla.filas, [28, 28, 12, 18, 14, 16]);
-                    } else if (this.filtros.tipo === 'recursos') {
-                        hoja('Recursos', this.tabla.columnas, this.tabla.filas, [30, 20, 28, 18, 22]);
                     } else {
                         hoja('Proyectos', ['Proyecto', 'Responsable', 'Inicio', 'Fin', 'Avance %', 'Estado', 'Tareas'],
                             d.proyectos.map(p => [p.nombre, p.responsable, p.fechaInicio || '', p.fechaFin || '',
@@ -410,8 +400,6 @@
                         hoja('Equipo', ['Integrante', 'Especialidad', 'Proyectos', 'Tareas asignadas', 'Completadas',
                             'Cumplimiento %'], d.equipo.map(e => [e.nombre, e.especialidad, e.proyectosAsignados,
                             e.tareasAsignadas, e.tareasCompletadas, e.cumplimiento]), [28, 28, 12, 18, 14, 16]);
-                        hoja('Recursos', ['Recurso', 'Tipo', 'Proyecto', 'Cantidad asignada', 'Estado'],
-                            d.recursos.map(r => [r.nombre, r.tipo, r.proyecto, r.cantidad, r.estado]), [30, 20, 28, 18, 22]);
                     }
                     const buffer = await libro.xlsx.writeBuffer();
                     descargar(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
@@ -424,7 +412,11 @@
                 }
             },
             // Vuelve a descargar un informe del historial con los mismos filtros.
+            puedeRedescargar(item) {
+                return TIPOS.some(tipo => tipo.id !== 'historial' && tipo.id === item.tipo);
+            },
             async redescargar(item) {
+                if (!this.puedeRedescargar(item)) return;
                 let guardados = {};
                 try { guardados = JSON.parse(item.filtros || '{}'); } catch (e) { guardados = {}; }
                 this.filtros = { tipo: item.tipo, idProyecto: guardados.idProyecto || '',

@@ -126,7 +126,7 @@ public class ProyectoServicio implements IProyectoServicio {
         // Eliminar primero el vínculo compuesto: @MapsId no permite que quede
         // una participación gestionada referenciando al proyecto borrado.
         proyectoUsuarioRepositorio.eliminarPorProyecto(idProyecto);
-        // cascade = ALL borra tareas, comentarios, notificaciones, recursos y reportes.
+        // cascade = ALL borra tareas, notificaciones y reportes.
         proyectoRepositorio.delete(obtener(idProyecto));
     }
 

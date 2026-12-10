@@ -10,13 +10,11 @@ import com.gestionproyectos.exception.RecursoNoEncontradoException;
 import com.gestionproyectos.exception.SolicitudInvalidaException;
 import com.gestionproyectos.model.Proyecto;
 import com.gestionproyectos.model.ProyectoUsuario;
-import com.gestionproyectos.model.Recurso;
 import com.gestionproyectos.model.Reporte;
 import com.gestionproyectos.model.Tarea;
 import com.gestionproyectos.model.Usuario;
 import com.gestionproyectos.repository.ProyectoRepository;
 import com.gestionproyectos.repository.ProyectoUsuarioRepository;
-import com.gestionproyectos.repository.RecursoRepository;
 import com.gestionproyectos.repository.ReporteRepository;
 import com.gestionproyectos.repository.TareaRepository;
 import com.gestionproyectos.repository.UsuarioRepository;
@@ -38,24 +36,21 @@ import java.util.*;
 @Transactional(readOnly = true)
 public class InformeServicio {
 
-    private static final List<String> TIPOS = List.of("avance", "tareas", "equipo", "recursos",
-            "estadistico");
+    private static final List<String> TIPOS = List.of("avance", "tareas", "equipo", "estadistico");
     private static final List<String> FORMATOS = List.of("PDF", "Excel", "CSV");
 
     private final ProyectoRepository proyectos;
     private final TareaRepository tareas;
     private final ProyectoUsuarioRepository participaciones;
-    private final RecursoRepository recursos;
     private final ReporteRepository reportes;
     private final UsuarioRepository usuarios;
 
     public InformeServicio(ProyectoRepository proyectos, TareaRepository tareas,
-                           ProyectoUsuarioRepository participaciones, RecursoRepository recursos,
+                           ProyectoUsuarioRepository participaciones,
                            ReporteRepository reportes, UsuarioRepository usuarios) {
         this.proyectos = proyectos;
         this.tareas = tareas;
         this.participaciones = participaciones;
-        this.recursos = recursos;
         this.reportes = reportes;
         this.usuarios = usuarios;
     }
@@ -111,15 +106,6 @@ public class InformeServicio {
 
         List<FilaEquipo> filasEquipo = equipo(todasParticipaciones, tareasFiltradas, request, visibles);
 
-        List<FilaRecurso> filasRecurso = recursos.findAll().stream()
-                .filter(r -> visibles.contains(r.getProyecto().getIdProyecto()))
-                .filter(r -> request.idProyecto() == null
-                        || request.idProyecto().equals(r.getProyecto().getIdProyecto()))
-                .sorted(Comparator.comparing(Recurso::getIdRecurso))
-                .map(r -> new FilaRecurso(r.getIdRecurso(), r.getNombreRecurso(), r.getTipoRecurso(),
-                        r.getProyecto().getNombre(), r.getCantidad() == null ? 0 : r.getCantidad(),
-                        "Asignado al proyecto")).toList();
-
         long completadas = tareasFiltradas.stream().filter(t -> "Completada".equals(t.getEstado())).count();
         long total = tareasFiltradas.size();
         Kpis kpis = new Kpis(proyectosFiltrados.size(),
@@ -133,7 +119,7 @@ public class InformeServicio {
 
         return new InformeDto(nombreProyecto, request.fechaDesde(), request.fechaHasta(),
                 LocalDateTime.now(), actual == null ? "—" : actual.getNombre(), kpis,
-                filasProyecto, filasTarea, filasEquipo, filasRecurso);
+                filasProyecto, filasTarea, filasEquipo);
     }
 
     private List<FilaEquipo> equipo(List<ProyectoUsuario> todas, List<Tarea> tareasFiltradas,

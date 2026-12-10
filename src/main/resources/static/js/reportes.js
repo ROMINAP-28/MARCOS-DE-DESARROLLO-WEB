@@ -43,13 +43,6 @@ createApp({
                     descripcion: 'Participaciones según su fecha de incorporación.',
                     icono: 'bi bi-people',
                     color: 'icon-purple'
-                },
-                {
-                    id: 'recursos',
-                    nombre: 'Recursos registrados',
-                    descripcion: 'Cantidad y tipos de recursos por proyecto (sin filtro de fechas).',
-                    icono: 'bi bi-box-seam',
-                    color: 'icon-orange'
                 }
             ]
         };
@@ -149,11 +142,6 @@ createApp({
             this.tipoSeleccionado = id;
             this.reporteActual = null;
             this.mensajeError = '';
-
-            if (id === 'recursos') {
-                this.filtros.fechaDesde = '';
-                this.filtros.fechaHasta = '';
-            }
 
             this.irAlGenerador();
         },

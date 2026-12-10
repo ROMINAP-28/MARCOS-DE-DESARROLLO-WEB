@@ -8,7 +8,7 @@ import java.util.List;
 public record InformeDto(String proyecto, LocalDate fechaDesde, LocalDate fechaHasta,
                          LocalDateTime generado, String generadoPor, Kpis kpis,
                          List<FilaProyecto> proyectos, List<FilaTarea> tareas,
-                         List<FilaEquipo> equipo, List<FilaRecurso> recursos) {
+                         List<FilaEquipo> equipo) {
 
     public record Kpis(long totalProyectos, long proyectosActivos, long proyectosFinalizados,
                        long totalTareas, long tareasCompletadas, long tareasPendientes,
@@ -25,9 +25,5 @@ public record InformeDto(String proyecto, LocalDate fechaDesde, LocalDate fechaH
 
     public record FilaEquipo(Integer id, String nombre, String especialidad, long proyectosAsignados,
                              long tareasAsignadas, long tareasCompletadas, double cumplimiento) {
-    }
-
-    public record FilaRecurso(Integer id, String nombre, String tipo, String proyecto,
-                              long cantidad, String estado) {
     }
 }

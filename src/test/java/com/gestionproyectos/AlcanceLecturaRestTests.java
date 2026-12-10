@@ -72,7 +72,7 @@ class AlcanceLecturaRestTests {
             mvc.perform(get("/api/miembro3/reportes/indicadores").with(cuenta(integrante)))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.proyectosTotal").value(1))
                     .andExpect(jsonPath("$.tareasTotal").value(2));
-            for (String tipo : List.of("avance", "tareas", "equipo", "recursos")) {
+            for (String tipo : List.of("avance", "tareas", "equipo")) {
                 mvc.perform(post("/api/miembro3/reportes/consulta").with(cuenta(integrante))
                                 .with(csrf()).contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"tipo\":\"" + tipo + "\"}"))

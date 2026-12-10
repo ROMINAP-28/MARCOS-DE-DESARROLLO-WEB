@@ -1,6 +1,5 @@
 package com.gestionproyectos;
 
-import com.gestionproyectos.model.Comentario;
 import com.gestionproyectos.model.Especialidad;
 import com.gestionproyectos.model.Notificacion;
 import com.gestionproyectos.model.Proyecto;
@@ -78,7 +77,6 @@ class ValidacionesEntidadesTests {
 
     @Test
     void relacionesYCamposObligatoriosSeValidan() {
-        assertFalse(validator.validate(new Comentario()).isEmpty());
         assertFalse(validator.validate(new Notificacion()).isEmpty());
         assertFalse(validator.validate(new Especialidad()).isEmpty());
         assertFalse(validator.validate(new ProyectoUsuario()).isEmpty());

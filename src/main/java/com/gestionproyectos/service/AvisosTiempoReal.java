@@ -107,11 +107,6 @@ public class AvisosTiempoReal extends TextWebSocketHandler {
         guardarYAvisar(() -> notificaciones.notificarProyectoModificado(idProyecto, excluir), true);
     }
 
-    public void recursoAsignado(Integer idProyecto, String recurso) {
-        if (idProyecto == null || recurso == null) return;
-        guardarYAvisar(() -> notificaciones.notificarRecursoAsignado(idProyecto, recurso), true);
-    }
-
     /** Envía por WebSocket avisos ya guardados (por ejemplo, los recordatorios programados). */
     public void notificacionesNuevas(List<NotificacionDto> nuevas) {
         if (nuevas == null || nuevas.isEmpty()) return;

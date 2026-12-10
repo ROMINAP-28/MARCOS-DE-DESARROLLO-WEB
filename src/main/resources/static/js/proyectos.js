@@ -279,7 +279,7 @@ createApp({
 
             if (!window.confirm(
                 `¿Eliminar definitivamente "${proyecto.nombre}"? También se eliminarán ` +
-                'sus tareas, participaciones, recursos y reportes asociados. Esta acción no se puede deshacer.'
+                'sus tareas, participaciones y reportes asociados. Esta acción no se puede deshacer.'
             )) {
                 return;
             }

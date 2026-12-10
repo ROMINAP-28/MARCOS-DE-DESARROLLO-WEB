@@ -178,20 +178,6 @@ public class NotificacionServicio {
         return creadas;
     }
 
-    /** Recursos asignados: avisa al equipo cuando se agrega un recurso al proyecto. */
-    public List<NotificacionDto> notificarRecursoAsignado(Integer idProyecto, String recurso) {
-        Proyecto proyecto = proyectos.findById(idProyecto).orElse(null);
-        if (proyecto == null) return List.of();
-        String mensaje = "Se asignó el recurso «" + recurso + "» al proyecto «" + proyecto.getNombre() + "».";
-        List<NotificacionDto> creadas = new ArrayList<>();
-        for (ProyectoUsuario miembro : participaciones.buscarPorProyecto(idProyecto)) {
-            Usuario usuario = miembro.getUsuario();
-            if (esActor(usuario.getIdUsuario())) continue;
-            creadas.add(aDto(crear(usuario, Notificacion.RECURSO_ASIGNADO, mensaje, null, idProyecto)));
-        }
-        return creadas;
-    }
-
     /**
      * Recordatorios automáticos (los ejecuta el planificador):
      * - Tarea próxima a vencer: la fecha límite es hoy o mañana (24 horas o menos).

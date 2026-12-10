@@ -18,12 +18,14 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 @Configuration
 @EnableMethodSecurity
 public class SeguridadConfig {
+    //Autenticacion de correo
     @Bean
     UserDetailsService usuariosAutenticados(UsuarioRepository repositorio) {
         return correo -> new UsuarioPrincipal(repositorio.findByEmailIgnoreCase(correo)
                 .orElseThrow(() -> new UsernameNotFoundException("Credenciales incorrectas")));
     }
 
+    
     @Bean
     SecurityFilterChain seguridad(HttpSecurity http, JwtServicio jwt, UsuarioRepository usuarios) throws Exception {
         RequestMatcher conToken = solicitud -> {

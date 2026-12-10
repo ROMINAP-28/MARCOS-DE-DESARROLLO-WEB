@@ -79,9 +79,6 @@ public class Proyecto {
     private List<Tarea> tareas;
 
     @OneToMany(mappedBy = "proyecto", cascade = CascadeType.ALL)
-    private List<Recurso> recursos;
-
-    @OneToMany(mappedBy = "proyecto", cascade = CascadeType.ALL)
     private List<Reporte> reportes;
 
 }

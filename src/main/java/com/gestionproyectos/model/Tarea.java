@@ -74,8 +74,5 @@ public class Tarea {
     }
 
     @OneToMany(mappedBy = "tarea", cascade = CascadeType.ALL)
-    private List<Comentario> comentarios;
-
-    @OneToMany(mappedBy = "tarea", cascade = CascadeType.ALL)
     private List<Notificacion> notificaciones;
 }

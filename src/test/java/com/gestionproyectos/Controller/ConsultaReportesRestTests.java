@@ -35,9 +35,9 @@ class ConsultaReportesRestTests {
     void erroresDevuelvenMensajesSinGuardarHistorial() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
         mvc.perform(post("/api/miembro3/reportes/consulta").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"tipo\":\"recursos\",\"fechaDesde\":\"2026-11-01\"}"))
+                        .content("{\"tipo\":\"recursos\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensaje").exists());
+                .andExpect(jsonPath("$.mensaje").value("Tipo de reporte no válido."));
         mvc.perform(post("/api/miembro3/reportes/consulta").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"tipo\":\"falso\"}"))
                 .andExpect(status().isBadRequest());

@@ -93,11 +93,6 @@ public class AccesoProyecto {
         return tarea != null && veProyectoPorId(tarea.getProyecto().getIdProyecto());
     }
 
-    /** Administrar recursos: administrador o responsable (líder) del proyecto. */
-    public boolean puedeAdministrarRecursos(Integer idProyecto) {
-        return esResponsable(idProyecto);
-    }
-
     // ---- Visibilidad de lectura: el Usuario solo ve lo suyo; el Administrador ve todo ----
 
     public boolean veProyecto(ProyectoDto p) {

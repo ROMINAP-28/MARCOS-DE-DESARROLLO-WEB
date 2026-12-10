@@ -307,14 +307,6 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-lg-6">
-                            <div class="card reportes-panel h-100">
-                                <div class="card-body p-3">
-                                    <h3 class="h6 fw-bold">Recursos asignados por tipo</h3>
-                                    <div class="informes-grafico"><canvas id="graficoRecursos"></canvas></div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- D. TABLA DE RESULTADOS + E. EXPORTACIÓN -->
@@ -355,6 +347,7 @@
                                             <td v-for="(celda, j) in fila" :key="j">{{ celda }}</td>
                                             <td v-if="esHistorial">
                                                 <button type="button" class="btn btn-outline-primary btn-sm"
+                                                    v-if="puedeRedescargar(historial[i])"
                                                     :disabled="!!exportando" @click="redescargar(historial[i])">
                                                     <i class="bi bi-download me-1"></i>Volver a descargar
                                                 </button>
@@ -544,7 +537,7 @@
                                     </label>
 
                                     <input id="fechaDesdeReporte" type="date" class="form-control"
-                                        :disabled="tipoSeleccionado === 'recursos'" v-model="filtros.fechaDesde">
+                                         v-model="filtros.fechaDesde">
                                 </div>
 
                                 <div class="col-12 col-md-4">
@@ -553,7 +546,7 @@
                                     </label>
 
                                     <input id="fechaHastaReporte" type="date" class="form-control"
-                                        :disabled="tipoSeleccionado === 'recursos'" v-model="filtros.fechaHasta">
+                                         v-model="filtros.fechaHasta">
                                 </div>
 
                                 <div class="col-12 d-flex
@@ -579,7 +572,7 @@
                         </form>
                         <p class="small text-secondary mt-3 mb-0">
                             Las fechas filtran por inicio del proyecto, fin de la tarea o incorporación
-                            al equipo según el tipo. Los recursos no registran fecha. No se guarda historial.
+                             al equipo según el tipo. No se guarda historial.
                         </p>
                     </div>
                 </section>
