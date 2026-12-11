@@ -27,12 +27,14 @@ public class ConsultaReportesServicio {
     private final ProyectoRepository proyectos;
     private final TareaRepository tareas;
     private final ProyectoUsuarioRepository participaciones;
+    private final AvanceProyectoServicio avanceProyecto;
 
     public ConsultaReportesServicio(ProyectoRepository proyectos, TareaRepository tareas,
-                                    ProyectoUsuarioRepository participaciones) {
+                                    ProyectoUsuarioRepository participaciones, AvanceProyectoServicio avanceProyecto) {
         this.proyectos = proyectos;
         this.tareas = tareas;
         this.participaciones = participaciones;
+        this.avanceProyecto = avanceProyecto;
     }
 
     public IndicadoresReportesDto indicadores() {
@@ -90,8 +92,8 @@ public class ConsultaReportesServicio {
                 .filter(p -> visible(visibles, p.getIdProyecto()))
                 .filter(p -> coincide(request.idProyecto(), p.getIdProyecto()))
                 .filter(p -> enPeriodo(p.getFechaInicio(), request)).toList();
-        double progreso = datos.stream().mapToDouble(p -> p.getPorcentajeAvance() == null
-                ? 0 : p.getPorcentajeAvance()).average().orElse(0);
+        double progreso = avanceProyecto.porProyecto(datos).values().stream()
+                .mapToInt(Integer::intValue).average().orElse(0);
         return List.of(indicador("Proyectos", datos.size()),
                 indicador("Progreso promedio", Math.round(progreso) + "%"),
                 indicador("En progreso", datos.stream().filter(p -> "En progreso".equals(p.getEstado())).count()),

@@ -44,15 +44,18 @@ public class InformeServicio {
     private final ProyectoUsuarioRepository participaciones;
     private final ReporteRepository reportes;
     private final UsuarioRepository usuarios;
+    private final AvanceProyectoServicio avanceProyecto;
 
     public InformeServicio(ProyectoRepository proyectos, TareaRepository tareas,
                            ProyectoUsuarioRepository participaciones,
-                           ReporteRepository reportes, UsuarioRepository usuarios) {
+                            ReporteRepository reportes, UsuarioRepository usuarios,
+                            AvanceProyectoServicio avanceProyecto) {
         this.proyectos = proyectos;
         this.tareas = tareas;
         this.participaciones = participaciones;
         this.reportes = reportes;
         this.usuarios = usuarios;
+        this.avanceProyecto = avanceProyecto;
     }
 
     public InformeDto generar(InformeRequest request) {
@@ -81,8 +84,8 @@ public class InformeServicio {
                 .filter(p -> request.idProyecto() == null || request.idProyecto().equals(p.getIdProyecto()))
                 .filter(p -> enPeriodo(p.getFechaInicio(), request))
                 .sorted(Comparator.comparing(Proyecto::getIdProyecto)).toList();
-        Set<Integer> idsProyectos = new HashSet<>();
-        proyectosFiltrados.forEach(p -> idsProyectos.add(p.getIdProyecto()));
+        // El avance es global para el proyecto; las fechas solo filtran las filas del informe.
+        var avances = avanceProyecto.porProyecto(proyectosFiltrados);
 
         List<Tarea> tareasFiltradas = tareas.findAll().stream()
                 .filter(t -> visibles.contains(t.getProyecto().getIdProyecto()))
@@ -97,7 +100,7 @@ public class InformeServicio {
         }
         List<FilaProyecto> filasProyecto = proyectosFiltrados.stream().map(p -> new FilaProyecto(
                 p.getIdProyecto(), p.getNombre(), p.getResponsable().getNombre(), p.getFechaInicio(),
-                p.getFechaFin(), p.getPorcentajeAvance() == null ? 0 : redondear(p.getPorcentajeAvance()),
+                p.getFechaFin(), avances.get(p.getIdProyecto()),
                 p.getEstado(), tareasPorProyecto.getOrDefault(p.getIdProyecto(), 0L))).toList();
 
         List<FilaTarea> filasTarea = tareasFiltradas.stream().map(t -> new FilaTarea(

@@ -7,12 +7,16 @@ const vm = require('node:vm');
 const codigo = readFileSync(join(__dirname, '../../main/resources/static/js/tareas.js'), 'utf8');
 const plantilla = readFileSync(join(__dirname, '../../main/resources/templates/dashboard/tareas.html'), 'utf8');
 
+class FechaPrueba extends Date {
+    constructor(...args) { super(...(args.length ? args : [2026, 10, 10, 12])); }
+}
+
 function crear(fetch) {
     let componente;
     vm.runInNewContext(codigo, { Vue: { createApp(opciones) {
         componente = opciones;
         return { mount() {} };
-    } }, fetch });
+    } }, fetch, Date: FechaPrueba });
     const estado = { ...componente.methods, ...componente.data.call(componente.methods) };
     Object.defineProperties(estado, Object.fromEntries(Object.entries(componente.computed)
         .map(([nombre, get]) => [nombre, { get: () => get.call(estado) }])));

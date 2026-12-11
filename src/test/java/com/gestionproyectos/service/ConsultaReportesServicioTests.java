@@ -39,13 +39,14 @@ class ConsultaReportesServicioTests {
         Proyecto primero = proyecto("Primero", usuario, LocalDate.of(2026, 11, 10), "En progreso", 60f);
         Proyecto segundo = proyecto("Segundo", usuario, LocalDate.of(2026, 10, 10), "Completado", 100f);
         tarea(primero, usuario, "Completada", LocalDate.of(2026, 11, 15));
+        tarea(primero, usuario, "Pendiente", LocalDate.of(2026, 12, 15));
         tarea(segundo, usuario, "Pendiente", LocalDate.of(2026, 10, 15));
         participacion(primero, usuario, LocalDateTime.of(2026, 11, 12, 9, 0));
 
         var avance = servicio.consultar(filtro("avance", primero.getIdProyecto(), "2026-11-01", "2026-11-30"));
         assertEquals("Primero", avance.proyecto());
         assertEquals("1", resumen(avance).get("Proyectos"));
-        assertEquals("60%", resumen(avance).get("Progreso promedio"));
+        assertEquals("50%", resumen(avance).get("Progreso promedio"));
         assertEquals("1", resumen(avance).get("En progreso"));
 
         var tareasResultado = servicio.consultar(filtro("tareas", primero.getIdProyecto(), "2026-11-01", "2026-11-30"));

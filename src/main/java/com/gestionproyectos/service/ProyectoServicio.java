@@ -34,14 +34,17 @@ public class ProyectoServicio implements IProyectoServicio {
     private final ProyectoUsuarioRepository proyectoUsuarioRepositorio;
     private final UsuarioRepository usuarioRepositorio;
     private final TareaRepository tareaRepositorio;
+    private final AvanceProyectoServicio avanceProyecto;
 
     public ProyectoServicio(ProyectoRepository proyectoRepositorio,
                             ProyectoUsuarioRepository proyectoUsuarioRepositorio,
-                            UsuarioRepository usuarioRepositorio, TareaRepository tareaRepositorio) {
+                            UsuarioRepository usuarioRepositorio, TareaRepository tareaRepositorio,
+                            AvanceProyectoServicio avanceProyecto) {
         this.proyectoRepositorio = proyectoRepositorio;
         this.proyectoUsuarioRepositorio = proyectoUsuarioRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
         this.tareaRepositorio = tareaRepositorio;
+        this.avanceProyecto = avanceProyecto;
     }
 
     @Override
@@ -50,7 +53,8 @@ public class ProyectoServicio implements IProyectoServicio {
         List<Proyecto> proyectos = (busqueda == null || busqueda.isBlank())
                 ? proyectoRepositorio.findAllByOrderByIdProyectoDesc()
                 : proyectoRepositorio.buscar(busqueda.trim());
-        return proyectos.stream().map(this::aDto).toList();
+        var avances = avanceProyecto.porProyecto(proyectos);
+        return proyectos.stream().map(p -> aDto(p, avances.get(p.getIdProyecto()))).toList();
     }
 
     @Override
@@ -69,11 +73,11 @@ public class ProyectoServicio implements IProyectoServicio {
         copiarDatos(proyecto, request);
         proyecto.setResponsable(responsable);
         proyecto.setEstado(estadoValido(request.estado(), "Planificado"));
-        proyecto.setPorcentajeAvance(progresoValido(request.progreso(), 0));
+        proyecto.setPorcentajeAvance(0f);
         proyecto = proyectoRepositorio.save(proyecto);
 
         asignarEquipo(proyecto, responsable, equipo);
-        return aDto(proyecto);
+        return aDto(proyecto, 0);
     }
 
     @Override
@@ -96,8 +100,6 @@ public class ProyectoServicio implements IProyectoServicio {
         copiarDatos(proyecto, request);
         proyecto.setResponsable(responsable);
         proyecto.setEstado(estadoValido(request.estado(), proyecto.getEstado()));
-        proyecto.setPorcentajeAvance(progresoValido(request.progreso(),
-                proyecto.getPorcentajeAvance() == null ? 0 : Math.round(proyecto.getPorcentajeAvance())));
         proyectoRepositorio.save(proyecto);
 
         Map<Integer, ProyectoUsuario> porUsuario = new LinkedHashMap<>();
@@ -216,20 +218,15 @@ public class ProyectoServicio implements IProyectoServicio {
         return estado;
     }
 
-    private Float progresoValido(Integer progreso, int porDefecto) {
-        int valor = progreso == null ? porDefecto : progreso;
-        if (valor < 0 || valor > 100) {
-            throw new SolicitudInvalidaException("El progreso debe estar entre 0 y 100.");
-        }
-        return (float) valor;
+    private ProyectoDto aDto(Proyecto p) {
+        return aDto(p, avanceProyecto.porProyecto(List.of(p)).get(p.getIdProyecto()));
     }
 
-    private ProyectoDto aDto(Proyecto p) {
+    private ProyectoDto aDto(Proyecto p, int progreso) {
         List<ProyectoUsuario> equipo = proyectoUsuarioRepositorio.buscarPorProyecto(p.getIdProyecto());
         String responsable = p.getResponsable().getNombre();
         List<String> integrantes = equipo.stream()
                 .map(pu -> pu.getUsuario().getNombre()).toList();
-        int progreso = p.getPorcentajeAvance() == null ? 0 : Math.round(p.getPorcentajeAvance());
         return new ProyectoDto(p.getIdProyecto(), p.getNombre(), p.getDescripcion(),
                 p.getFechaInicio(), p.getFechaFin(), p.getPrioridad(),
                 responsable, integrantes, p.getEstado(), progreso,

@@ -26,7 +26,6 @@ import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -182,15 +181,14 @@ public class ProyectoController {
     }
 
     private List<List<Object>> filasExportacion() {
-        Set<Integer> visibles = proyectoServicio.listarProyectos(null).stream()
+        var visibles = proyectoServicio.listarProyectos(null).stream()
                 .filter(p -> acceso == null || acceso.veProyecto(p))
-                .map(ProyectoDto::id)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toMap(ProyectoDto::id, ProyectoDto::progreso));
 
         List<Proyecto> lista = proyectos.findAllByOrderByIdProyectoDesc();
 
         return lista.stream()
-                .filter(p -> visibles.contains(p.getIdProyecto()))
+                .filter(p -> visibles.containsKey(p.getIdProyecto()))
                 .map(p -> Arrays.<Object>asList(
                         p.getIdProyecto(),
                         p.getNombre(),
@@ -199,7 +197,7 @@ public class ProyectoController {
                         p.getFechaFin(),
                         p.getPrioridad(),
                         p.getEstado(),
-                        p.getPorcentajeAvance(),
+                        visibles.get(p.getIdProyecto()),
                         p.getResponsable() != null ? p.getResponsable().getIdUsuario() : null,
                         p.getResponsable() != null ? p.getResponsable().getNombre() : null,
                         p.getFechaCreacion()

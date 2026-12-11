@@ -64,8 +64,8 @@ createApp({
         this.cargarProyectos();
 
         this.alActualizar = evento => {
-            if (['todos', 'proyectos', 'equipo'].includes(evento.detail?.recurso)) {
-                this.cargarProyectos();
+            if (['todos', 'proyectos', 'equipo', 'tareas'].includes(evento.detail?.recurso)) {
+                return this.cargarProyectos();
             }
         };
 
@@ -111,6 +111,11 @@ createApp({
                 ]);
 
                 this.proyectos = proyectos;
+                if (this.detalleSeleccionado) {
+                    const actualizado = proyectos.find(p => p.id === this.detalleSeleccionado.id);
+                    if (actualizado) this.detalleSeleccionado = actualizado;
+                    else this.cerrarDetalle();
+                }
                 this.equipoDisponible = usuarios;
                 this.idUsuarioActual = cuenta.id;
                 this.usuario = cuenta.nombre;
@@ -265,8 +270,7 @@ createApp({
                 prioridad: proyecto.prioridad,
                 idResponsable: proyecto.idResponsable,
                 idsIntegrantes: [...(proyecto.idsIntegrantes || [])],
-                estado: proyecto.estado,
-                progreso: proyecto.progreso
+                estado: proyecto.estado
             };
 
             this.errorFormulario = '';

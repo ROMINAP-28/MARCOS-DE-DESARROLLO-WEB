@@ -19,6 +19,7 @@ import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfig
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.time.LocalDate;
@@ -37,6 +38,60 @@ class AlcanceLecturaRestTests {
     @Autowired ProyectoServicio proyectos;
     @Autowired TareaServicio tareas;
     @Autowired ParticipacionServicio participaciones;
+
+    @Test
+    @Transactional
+    void avanceSeActualizaAlCompletarReabrirMoverYEliminarTareas() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto)
+                .apply(SecurityMockMvcConfigurers.springSecurity()).build();
+        Usuario responsable = usuario("Responsable avance");
+        int origen = proyecto("Proyecto para avance", responsable, List.of());
+        int destino = proyecto("Proyecto destino", responsable, List.of());
+        String urlOrigen = "/api/miembro3/proyectos/" + origen;
+        String urlDestino = "/api/miembro3/proyectos/" + destino;
+        mvc.perform(get(urlOrigen).with(cuenta(responsable)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.progreso").value(0));
+
+        int primera = tarea("Primera tarea", origen, responsable.getIdUsuario());
+        int segunda = tarea("Segunda tarea", origen, responsable.getIdUsuario());
+        String urlPrimera = "/api/miembro3/tareas/" + primera;
+        String urlSegunda = "/api/miembro3/tareas/" + segunda;
+        mvc.perform(patch(urlPrimera + "/estado").with(cuenta(responsable)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"estado\":\"Completada\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/miembro3/proyectos").param("q", "Proyecto para avance").with(cuenta(responsable)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].progreso").value(50));
+
+        String edicion = """
+                {"nombre":"Segunda tarea","prioridad":"Alta","estado":"Completada",
+                "fechaFin":"2026-12-31","idProyecto":%d,"idResponsable":%d}
+                """;
+        mvc.perform(put(urlSegunda).with(cuenta(responsable)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(edicion.formatted(origen, responsable.getIdUsuario())))
+                .andExpect(status().isOk());
+        mvc.perform(get(urlOrigen).with(cuenta(responsable))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.progreso").value(100)).andExpect(jsonPath("$.estado").value("Planificado"));
+
+        mvc.perform(patch(urlPrimera + "/estado").with(cuenta(responsable)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"estado\":\"Pendiente\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(get(urlOrigen).with(cuenta(responsable)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.progreso").value(50));
+        mvc.perform(put(urlSegunda).with(cuenta(responsable)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(edicion.formatted(destino, responsable.getIdUsuario())))
+                .andExpect(status().isOk());
+        mvc.perform(get(urlOrigen).with(cuenta(responsable)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.progreso").value(0));
+        mvc.perform(get(urlDestino).with(cuenta(responsable)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.progreso").value(100));
+
+        tarea("Nueva tarea pendiente", destino, responsable.getIdUsuario());
+        mvc.perform(get(urlDestino).with(cuenta(responsable)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.progreso").value(50));
+        mvc.perform(delete(urlSegunda).with(cuenta(responsable)).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(get(urlDestino).with(cuenta(responsable)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.progreso").value(0));
+    }
 
     @Test
     void soloResponsableEIntegranteActivoVenProyectosTareasEquipoYReportesPropios() throws Exception {

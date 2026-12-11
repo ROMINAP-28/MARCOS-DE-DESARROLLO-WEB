@@ -19,6 +19,6 @@ public record ProyectoRequest(
         String responsable,
         List<String> integrantes,
         String estado,
-        Integer progreso,
+        Integer progreso, // Campo legado; el avance se calcula a partir de las tareas.
         @NotNull @Positive Integer idResponsable,
         @NotNull List<@NotNull @Positive Integer> idsIntegrantes) {}

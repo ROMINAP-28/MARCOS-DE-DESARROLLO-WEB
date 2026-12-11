@@ -7,13 +7,17 @@ const vm = require('node:vm');
 const codigo = readFileSync(join(__dirname, '../../main/resources/static/js/proyectos.js'), 'utf8');
 const plantilla = readFileSync(join(__dirname, '../../main/resources/templates/dashboard/proyectos.html'), 'utf8');
 
-function crear(fetch, confirmar = () => true) {
+class FechaPrueba extends Date {
+    constructor(...args) { super(...(args.length ? args : [2026, 9, 25, 12])); }
+}
+
+function crear(fetch, confirmar = () => true, escuchar = () => {}) {
     let componente;
     vm.runInNewContext(codigo, {
-        fetch, window: { confirm: confirmar },
+        fetch, Date: FechaPrueba, window: { confirm: confirmar, addEventListener: escuchar },
         Vue: { createApp(opciones) { componente = opciones; return { mount() {} }; } }
     });
-    const estado = { ...componente.methods, ...componente.data.call(componente.methods) };
+    const estado = { ...componente.methods, ...componente.data.call(componente.methods), mounted: componente.mounted };
     Object.defineProperties(estado, Object.fromEntries(Object.entries(componente.computed)
         .map(([nombre, get]) => [nombre, { get: () => get.call(estado) }])));
     return estado;
@@ -49,6 +53,7 @@ test('crear POST, editar PUT sin duplicado y eliminar DELETE confirmado', async 
     assert.equal(edicion.url, '/api/miembro3/proyectos/10');
     assert.equal(JSON.parse(edicion.opciones.body).idResponsable, 20);
     assert.equal(JSON.parse(edicion.opciones.body).responsable, undefined);
+    assert.equal(JSON.parse(edicion.opciones.body).progreso, undefined);
     assert.deepEqual(JSON.parse(edicion.opciones.body).idsIntegrantes, [20]);
 
     estado.abrirModal();
@@ -63,6 +68,27 @@ test('crear POST, editar PUT sin duplicado y eliminar DELETE confirmado', async 
     assert.equal(estado.proyectos.length, 1);
     assert.ok(llamadas.some(llamada => llamada.opciones.method === 'DELETE'
         && llamada.url === '/api/miembro3/proyectos/11'));
+});
+
+test('un aviso de tareas refresca el avance de la lista y del detalle abierto', async () => {
+    let progreso = 0;
+    let alActualizar;
+    const estado = crear(async url => {
+        if (url.endsWith('/auth/yo')) return respuesta({ id: 20, nombre: 'Ana' });
+        if (url.endsWith('/usuarios')) return respuesta([usuario]);
+        return respuesta([{ ...proyecto, progreso }]);
+    }, undefined, (evento, oyente) => {
+        assert.equal(evento, 'gestion:actualizado');
+        alActualizar = oyente;
+    });
+    estado.mounted();
+    estado.detalleSeleccionado = proyecto;
+    estado.mostrarDetalle = true;
+    progreso = 50;
+    await alActualizar({ detail: { recurso: 'tareas' } });
+    assert.equal(estado.proyectos[0].progreso, 50);
+    assert.equal(estado.detalleSeleccionado.progreso, 50);
+    assert.equal(estado.mostrarDetalle, true);
 });
 
 test('un error PUT o DELETE no modifica la lista, cancelar no envía DELETE', async () => {

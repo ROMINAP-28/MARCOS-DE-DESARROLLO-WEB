@@ -26,7 +26,9 @@ class ProyectoServicioTests {
         ProyectoRepository proyectos = mock(ProyectoRepository.class);
         ProyectoUsuarioRepository equipos = mock(ProyectoUsuarioRepository.class);
         UsuarioRepository usuarios = mock(UsuarioRepository.class);
-        ProyectoServicio servicio = new ProyectoServicio(proyectos, equipos, usuarios, mock(TareaRepository.class));
+        TareaRepository tareas = mock(TareaRepository.class);
+        ProyectoServicio servicio = new ProyectoServicio(proyectos, equipos, usuarios, tareas,
+                new AvanceProyectoServicio(tareas));
 
         Usuario responsable = new Usuario();
         responsable.setIdUsuario(7);
@@ -47,10 +49,11 @@ class ProyectoServicioTests {
 
         ProyectoRequest solicitud = new ProyectoRequest("Proyecto", "Descripción",
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31),
-                "Alta", "Ana", List.of(), null, null, 7, List.of());
+                "Alta", "Ana", List.of(), null, 80, 7, List.of());
         var respuesta = servicio.guardarProyecto(solicitud);
 
         assertEquals("Ana", respuesta.responsable());
+        assertEquals(0, respuesta.progreso());
         assertEquals(List.of("Ana"), respuesta.integrantes());
         assertEquals(1, miembros.size());
         assertEquals("Responsable", miembros.getFirst().getRol());
